@@ -11,7 +11,7 @@ class Part1 : Puzzle<Int?> {
     override fun getAnswer(inputString: String): Int {
         val pairs = inputString.lines().map {it.split(",")}.map {Pair(it[0].toInt(), it[1].toInt())}.subList(0, numToSim).toSet()
 
-        val queue = PriorityQueue(Comparator.comparingInt<Pair<Pair<Int, Int>, Int>?> { it.second })
+        val queue = PriorityQueue(Comparator.comparingInt<Pair<Pair<Int, Int>, Int>> { it.second })
         queue.add(Pair(Pair(0, 0), 0))
 
         val seen = mutableMapOf<Pair<Int, Int>, Int>()

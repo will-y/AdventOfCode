@@ -9,6 +9,6 @@ public class Main {
         }
         PuzzleRunner runner = new PuzzleRunner();
 
-        runner.runPuzzle(25, 12, true, true);
+        runner.runPuzzle(26, 1, false, true);
     }
 }

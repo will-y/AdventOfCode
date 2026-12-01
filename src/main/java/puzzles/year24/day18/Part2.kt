@@ -32,7 +32,7 @@ class Part2 : Puzzle<String?> {
 
     fun getPath(pairs: List<Pair<Int, Int>>, numToCalc: Int): Set<Pair<Int, Int>> {
         val points = pairs.subList(0, numToCalc).toSet()
-        val queue = PriorityQueue(Comparator.comparingInt<Pair<Pair<Int, Int>, Set<Pair<Int, Int>>>?> { it.second.size })
+        val queue = PriorityQueue(Comparator.comparingInt<Pair<Pair<Int, Int>, Set<Pair<Int, Int>>>> { it.second.size })
         queue.add(Pair(Pair(0, 0), mutableSetOf()))
 
         val seen = mutableMapOf<Pair<Int, Int>, Int>()
