@@ -2,10 +2,10 @@ package puzzles.year26.day6
 
 import util.Puzzle
 import kotlin.math.absoluteValue
+import kotlin.math.min
 
 class Part2 : Puzzle<String?> {
     override fun getAnswer(inputString: String): String {
-        // Idea 1: Start with 3 known coords, go until something doesn't work, backtrace
         val inputs = inputString.lines().toList()
         val totalConnections = HashMap<Int, HashSet<Int>>()
         for (input in inputs) {
@@ -19,111 +19,110 @@ class Part2 : Puzzle<String?> {
             }
         }
 
-        val points = BiMap<Pair<Int, Int>, Int>()
-        // Test
-//        points.put(11 to 20, 1)
-//        points.put(10 to 22, 2)
-//        points.put(12 to 20, 3)
+        // 1. Figure out top row
+        // 2. Go down
+        // 3. Profit
 
-        points.put(47 to 30, 1)
-        points.put(29 to 59, 2)
-        points.put(56 to 35, 3)
+        var corner = -1
+        for ((key, value) in totalConnections) {
+            if (value.size == 2) {
+                corner = key
+            }
+        }
 
-        val result = backtrace(points, 1, totalConnections)
+        // Try corner 1 first
+        val firstRow = ArrayList<Int>()
+        val allSeen = HashSet<Int>()
+        val grid = ArrayList<ArrayList<Int>>()
+        val cornerConnections = totalConnections[corner]!!
+        val firstCornerConnection = cornerConnections.first()
 
-        return result?.reverseGet(2026).toString()
+        firstRow.add(corner)
+        firstRow.add(firstCornerConnection)
+        var current = firstCornerConnection
+        var previous = corner
+
+        while (true) {
+            val next = totalConnections[current]!!.find { it != previous && totalConnections[it]!!.size == 3 }
+
+            if (next == null) {
+                firstRow.add(totalConnections[current]!!.find { totalConnections[it]!!.size == 2 }!!)
+                break
+            }
+
+            firstRow.add(next)
+            previous = current
+            current = next
+        }
+
+        allSeen.addAll(firstRow)
+        grid.add(firstRow)
+
+
+        var nextRow = firstRow
+
+        for (i in 1..<firstRow.size) {
+            nextRow = nextRow(nextRow, allSeen, totalConnections)
+            allSeen.addAll(nextRow)
+            grid.add(nextRow)
+        }
+
+        val actualOne = 47 to 30
+        val actualTwo = 29 to 59
+
+        var one = 0 to 0
+        var two = 0 to 0
+        var ans = 0 to 0
+        for (x in grid.indices) {
+            for (y in grid[x].indices) {
+                if (grid[x][y] == 1 || grid[x][y] == 2 || grid[x][y] == 3 || grid[x][y] == 7 || grid[x][y] == 2026) {
+                    if (grid[x][y] == 1) {
+                        one = x to y
+                    } else if (grid[x][y] == 2) {
+                        two = x to y
+                    } else if (grid[x][y] == 2026) {
+                        ans = x to y
+                    }
+                    println("${grid[x][y]}: $x,$y")
+                }
+            }
+        }
+
+        println(diff(actualOne, actualTwo))
+        println(diff(one, two))
+        println(diff(rotate(one), rotate(two)))
+        println(diff(rotate(rotate(one)), rotate(rotate(two))))
+        println(diff(rotate(rotate(rotate(one))), rotate(rotate(rotate(two)))))
+
+        println("Ans:")
+        println(rotate(ans))
+        println(rotate(one))
+        println(diff(rotate(one), actualOne))
+
+        return ""
     }
 
-    fun backtrace(currentMap: BiMap<Pair<Int, Int>, Int>, currentIndex: Int, totalConnections: HashMap<Int, HashSet<Int>>): BiMap<Pair<Int, Int>, Int>? {
-        var currentMapCopy = currentMap
-        // current will always have a position
-        val connections = totalConnections[currentIndex]!!
+    fun rotate(p: Pair<Int, Int>): Pair<Int, Int> {
+        val minus = p.first - 41 to p.second - 41
+        val rot =  -minus.second to minus.first
+        return rot.first + 41 to rot.second + 41
+    }
 
-        if (connections.all { isConnectionValid(currentMapCopy.reverseGet(it), currentMapCopy.reverseGet(currentIndex)) }) return currentMapCopy
+    fun diff(p1: Pair<Int, Int>, p2: Pair<Int, Int>): Pair<Int, Int> {
+        return p2.first - p1.first to p2.second - p1.second
+    }
 
-        for (connection in connections) {
-            if (currentMapCopy.reverseGet(connection) != null) continue
-
-            val validPositions = findValidPositions(totalConnections[connection]!!, currentMapCopy, currentMapCopy.reverseGet(currentIndex)!!)
-            if (validPositions.isEmpty()) return null
-
-            var success = false
-            for (validPosition in validPositions) {
-                // Another node has this position
-                if (currentMapCopy.get(validPosition) != null) continue
-
-                val copy = currentMapCopy.copy()
-                copy.put(validPosition, connection)
-                val result = backtrace(copy, connection, totalConnections)
-                if (result == null) {
-                    continue
-                } else {
-                    success = true
-                    currentMapCopy = result
+    fun nextRow(previousRow: ArrayList<Int>, allSeen: HashSet<Int>, totalConnections: HashMap<Int, HashSet<Int>>): ArrayList<Int> {
+        val newRow = ArrayList<Int>()
+        for (i in previousRow.indices) {
+            for (connection in totalConnections[previousRow[i]]!!) {
+                if (!allSeen.contains(connection)) {
+                    newRow.add(connection)
                     break
                 }
             }
-
-            if (!success) {
-                return null
-            }
         }
 
-        return currentMapCopy
-    }
-
-    fun findValidPositions(connections: HashSet<Int>, currentMap: BiMap<Pair<Int, Int>, Int>, knownPosition: Pair<Int, Int>): List<Pair<Int, Int>> {
-        val allPositions = allPositions(knownPosition)
-
-        val iterator = allPositions.iterator()
-
-        while (iterator.hasNext()) {
-            val testingPosition = iterator.next()
-            var valid = true
-            for (connection in connections) {
-                val connectionPosition = currentMap.reverseGet(connection)
-                if (connectionPosition != null && !isConnectionValid(testingPosition, connectionPosition)) {
-                    valid = false
-                    break
-                }
-            }
-
-            if (!valid) iterator.remove()
-        }
-
-        return allPositions
-
-    }
-
-    fun allPositions(pos: Pair<Int, Int>): MutableList<Pair<Int, Int>> {
-        return mutableListOf(Pair(pos.first + 1, pos.second), Pair(pos.first - 1, pos.second), Pair(pos.first, pos.second + 1), Pair(pos.first, pos.second - 1))
-    }
-
-    fun isConnectionValid(pos1: Pair<Int, Int>?, pos2: Pair<Int, Int>?): Boolean {
-        if (pos1 == null || pos2 == null) return false
-
-        return pos1.first == pos2.first && (pos1.second - pos2.second).absoluteValue == 1 ||
-                pos1.second == pos2.second && (pos1.first - pos2.first).absoluteValue == 1
-    }
-
-    class BiMap<K, V>(val forward: HashMap<K, V>, val backward: HashMap<V, K>) {
-        constructor() : this(HashMap(), HashMap())
-
-        fun put(key: K, value: V) {
-            forward[key] = value
-            backward[value] = key
-        }
-
-        fun get(key: K): V? {
-            return forward[key]
-        }
-
-        fun reverseGet(value: V): K? {
-            return backward[value]
-        }
-
-        fun copy(): BiMap<K, V> {
-            return BiMap(HashMap(forward), HashMap(backward))
-        }
+        return newRow
     }
 }
