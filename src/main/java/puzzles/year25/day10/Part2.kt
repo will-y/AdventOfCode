@@ -1,9 +1,9 @@
 package puzzles.year25.day10
 
-import org.chocosolver.solver.Model
-import org.chocosolver.solver.Solver
-import org.chocosolver.solver.search.strategy.Search.bestBound
-import org.chocosolver.solver.search.strategy.Search.domOverWDegSearch
+//import org.chocosolver.solver.Model
+//import org.chocosolver.solver.Solver
+//import org.chocosolver.solver.search.strategy.Search.bestBound
+//import org.chocosolver.solver.search.strategy.Search.domOverWDegSearch
 import util.Puzzle
 
 class Part2 : Puzzle<Int?> {
@@ -19,33 +19,34 @@ class Part2 : Puzzle<Int?> {
     }
 
     fun linearSolver(input: Pair<Array<Array<Int>>, Array<Int>>, buttons: Int, upperBound: Int, solutionLowerBound: Int, solutionUpperBound: Int): Int {
-        val model = Model("Model")
-
-        val vars = model.intVarArray("x", buttons, 0, upperBound)
-
-        for (i in input.first.indices) {
-            val coefficients = input.first[i].toIntArray()
-            val rhs = input.second[i]
-
-            model.scalar(vars, coefficients, "=", rhs).post()
-        }
-
-        val objectiveSum = model.intVar("objectiveSum", solutionLowerBound, solutionUpperBound)
-        model.sum(vars, "=", objectiveSum).post()
-
-        model.setObjective(false, objectiveSum)
-
-        val solver: Solver = model.solver
-        solver.setSearch(bestBound(domOverWDegSearch(*vars)))
-
-        var bestSolution = 0
-        while (solver.solve()) {
-            bestSolution = objectiveSum.value
-        }
-
-        println("Solution found: $bestSolution")
-
-        return bestSolution
+        return 0
+//        val model = Model("Model")
+//
+//        val vars = model.intVarArray("x", buttons, 0, upperBound)
+//
+//        for (i in input.first.indices) {
+//            val coefficients = input.first[i].toIntArray()
+//            val rhs = input.second[i]
+//
+//            model.scalar(vars, coefficients, "=", rhs).post()
+//        }
+//
+//        val objectiveSum = model.intVar("objectiveSum", solutionLowerBound, solutionUpperBound)
+//        model.sum(vars, "=", objectiveSum).post()
+//
+//        model.setObjective(false, objectiveSum)
+//
+//        val solver: Solver = model.solver
+//        solver.setSearch(bestBound(domOverWDegSearch(*vars)))
+//
+//        var bestSolution = 0
+//        while (solver.solve()) {
+//            bestSolution = objectiveSum.value
+//        }
+//
+//        println("Solution found: $bestSolution")
+//
+//        return bestSolution
     }
 
     fun parse(input: List<String>): Pair<List<Int>, List<List<Int>>> {
